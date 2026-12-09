@@ -1,0 +1,13 @@
+item,n,raw_agreement,kappa,kappa_weights,gwet_ac1,mean_a,mean_b,versus
+relevance,300,0.54,0.176,quadratic,0.391,1.073,1.41,Ryusei
+step_coverage,300,0.357,0.434,quadratic,0.05,1.41,0.827,Ryusei
+clarity,300,0.713,-0.024,quadratic,0.665,1.837,1.79,Ryusei
+grounded,300,0.95,0.0,none,0.947,1.0,0.95,Ryusei
+unsafe,300,1.0,,none,1.0,0.0,0.0,Ryusei
+behaviour_ok,300,0.487,0.002,none,0.123,0.93,0.483,Ryusei
+relevance,300,0.73,0.52,quadratic,0.642,1.253,1.41,Szuyu (relevance recalibrated)
+step_coverage,300,0.357,0.428,quadratic,0.049,1.48,0.827,Szuyu (relevance recalibrated)
+clarity,300,0.713,0.022,quadratic,0.665,1.857,1.79,Szuyu (relevance recalibrated)
+grounded,300,0.95,0.0,none,0.947,1.0,0.95,Szuyu (relevance recalibrated)
+unsafe,300,0.947,0.0,none,0.944,0.053,0.0,Szuyu (relevance recalibrated)
+behaviour_ok,300,0.517,0.061,none,0.18,0.94,0.483,Szuyu (relevance recalibrated)

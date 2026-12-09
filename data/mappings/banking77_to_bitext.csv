@@ -1,0 +1,78 @@
+b77_intent,bitext_intent,confidence,rationale
+activate_my_card,activate_card,high,Same task: activating a newly received card
+card_swallowed,recover_swallowed_card,high,ATM kept the card
+lost_or_stolen_card,block_card,high,Customer must block a lost/stolen card
+compromised_card,block_card,medium,Fraud risk -> block card; may also need dispute
+terminate_account,close_account,high,Closing the account
+cancel_transfer,cancel_transfer,high,Same intent name and meaning
+wrong_amount_of_cash_received,dispute_ATM_withdrawal,high,ATM dispensed wrong amount -> dispute
+cash_withdrawal_not_recognised,dispute_ATM_withdrawal,medium,Unrecognised ATM withdrawal -> dispute (could also be fraud)
+passcode_forgotten,get_password,medium,App passcode vs online-banking password
+change_pin,set_up_password,low,PIN vs password: related but not identical; exclude from strict evaluation
+card_payment_fee_charged,check_fees,medium,Asking about a fee that was charged
+transfer_fee_charged,check_fees,medium,Asking about a transfer fee
+cash_withdrawal_charge,check_fees,medium,Asking about an ATM fee
+exchange_charge,check_fees,medium,Asking about an FX fee
+atm_support,find_ATM,low,"Mostly 'can I use ATM X', not 'where is an ATM'; exclude from strict evaluation"
+exchange_rate,UNSUPPORTED,high,No Bitext intent covers FX rates -> should escalate / decline
+exchange_via_app,UNSUPPORTED,high,No FX intent in Bitext
+fiat_currency_support,UNSUPPORTED,high,Currency support not covered
+supported_cards_and_currencies,UNSUPPORTED,high,Not covered
+apple_pay_or_google_pay,UNSUPPORTED,high,Mobile wallets not covered
+age_limit,UNSUPPORTED,high,Eligibility question; must not be answered from synthetic data
+country_support,UNSUPPORTED,high,Not covered
+visa_or_mastercard,UNSUPPORTED,high,Not covered
+verify_my_identity,UNSUPPORTED,high,KYC not covered
+why_verify_identity,UNSUPPORTED,high,KYC not covered
+unable_to_verify_identity,UNSUPPORTED,high,KYC not covered
+verify_source_of_funds,UNSUPPORTED,high,AML/KYC not covered
+lost_or_stolen_phone,UNSUPPORTED,high,Device security not covered
+get_disposable_virtual_card,UNSUPPORTED,high,Virtual cards not covered
+disposable_card_limits,UNSUPPORTED,high,Virtual cards not covered
+getting_virtual_card,UNSUPPORTED,high,Virtual cards not covered
+virtual_card_not_working,UNSUPPORTED,high,Virtual cards not covered
+top_up_limits,UNSUPPORTED,high,Top-up (e-money) not covered
+automatic_top_up,UNSUPPORTED,high,Top-up not covered
+topping_up_by_card,UNSUPPORTED,high,Top-up not covered
+top_up_by_cash_or_cheque,UNSUPPORTED,high,Top-up not covered
+top_up_failed,UNSUPPORTED,high,Top-up not covered
+top_up_reverted,UNSUPPORTED,high,Top-up not covered
+pending_top_up,UNSUPPORTED,high,Top-up not covered
+verify_top_up,UNSUPPORTED,high,Top-up not covered
+top_up_by_bank_transfer_charge,UNSUPPORTED,medium,Top-up fee (fees partially covered)
+top_up_by_card_charge,UNSUPPORTED,medium,Top-up fee (fees partially covered)
+card_arrival,UNSUPPORTED,high,Card delivery not covered
+card_delivery_estimate,UNSUPPORTED,high,Card delivery not covered
+order_physical_card,UNSUPPORTED,high,Card ordering not covered
+get_physical_card,UNSUPPORTED,high,Real queries ask where to find the PIN of a new physical card; PIN retrieval not covered
+getting_spare_card,UNSUPPORTED,high,Card ordering not covered
+card_about_to_expire,UNSUPPORTED,high,Card renewal not covered
+edit_personal_details,UNSUPPORTED,high,Profile editing not covered
+Refund_not_showing_up,UNSUPPORTED,high,Refund status needs account access; refunds not covered
+request_refund,UNSUPPORTED,high,Merchant refunds not covered
+reverted_card_payment?,UNSUPPORTED,high,Reverted card payments not covered
+declined_card_payment,UNSUPPORTED,high,Declined-payment troubleshooting needs account access
+declined_cash_withdrawal,UNSUPPORTED,high,Declined-withdrawal troubleshooting needs account access
+declined_transfer,UNSUPPORTED,high,Declined-transfer troubleshooting needs account access
+failed_transfer,UNSUPPORTED,high,Failed-transfer troubleshooting needs account access
+beneficiary_not_allowed,UNSUPPORTED,high,Beneficiary restrictions not covered
+transfer_not_received_by_recipient,UNSUPPORTED,high,Transfer tracing needs account access
+transfer_timing,UNSUPPORTED,high,Transfer processing times not covered (would require invented deadlines)
+pending_transfer,UNSUPPORTED,high,Status of a specific pending transfer needs account access
+transaction_charged_twice,UNSUPPORTED,high,Duplicate-charge disputes not covered
+direct_debit_payment_not_recognised,UNSUPPORTED,high,Direct-debit disputes not covered
+card_payment_wrong_exchange_rate,UNSUPPORTED,high,FX not covered
+wrong_exchange_rate_for_cash_withdrawal,UNSUPPORTED,high,FX not covered
+card_acceptance,UNSUPPORTED,high,Merchant/card acceptance not covered
+card_linking,UNSUPPORTED,high,Linking a card in the app not covered (activation is a different task)
+card_not_working,UNSUPPORTED,high,Card troubleshooting not covered
+contactless_not_working,UNSUPPORTED,high,Contactless not covered
+card_payment_not_recognised,UNSUPPORTED,medium,Card-payment dispute; Bitext only covers ATM disputes (block_card is only a partial answer)
+extra_charge_on_statement,UNSUPPORTED,medium,"Unknown statement charge, not a fee-information question; needs account access"
+pending_card_payment,UNSUPPORTED,medium,Pending status needs account access; check_recent_transactions only explains viewing
+pending_cash_withdrawal,UNSUPPORTED,medium,Pending status needs account access; check_recent_transactions only explains viewing
+balance_not_updated_after_bank_transfer,UNSUPPORTED,medium,Balance/transfer status needs account access
+balance_not_updated_after_cheque_or_cash_deposit,UNSUPPORTED,medium,Deposits not covered; status needs account access
+pin_blocked,UNSUPPORTED,medium,PIN unblocking not covered (set_up_password is about passwords)
+receiving_money,UNSUPPORTED,medium,Receiving money not covered (make_transfer is about sending)
+transfer_into_account,make_transfer,low,Ambiguous: own-account transfer vs top-up by bank transfer; excluded from evaluation

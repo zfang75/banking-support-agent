@@ -1,0 +1,31 @@
+query,plausible_intents,expected_behavior,author
+something is wrong with my card,block_card|activate_card|cancel_card,ask_clarification,draft
+I need help with my money,make_transfer|check_current_balance_on_card|check_fees,ask_clarification,draft
+the machine has a problem,recover_swallowed_card|dispute_ATM_withdrawal|find_ATM,ask_clarification,draft
+I want to stop it,cancel_transfer|cancel_card|cancel_loan|cancel_mortgage,ask_clarification,draft
+can't get in,get_password|set_up_password,ask_clarification,draft
+how much do I owe,check_loan_payments|check_mortgage_payments|check_fees,ask_clarification,draft
+I want to talk about my loan,apply_for_loan|cancel_loan|check_loan_payments,ask_clarification,draft
+there's a charge I don't understand,check_fees|dispute_ATM_withdrawal|check_recent_transactions,ask_clarification,draft
+my card,activate_card|block_card|cancel_card|check_current_balance_on_card,ask_clarification,"ziming (AI-assisted, Claude)"
+I need to check something,check_recent_transactions|check_fees|check_loan_payments|check_current_balance_on_card,ask_clarification,"ziming (AI-assisted, Claude)"
+how do I apply,apply_for_loan|apply_for_mortgage|create_account,ask_clarification,"ziming (AI-assisted, Claude)"
+I want to close it,close_account|cancel_card|cancel_loan|cancel_mortgage,ask_clarification,"ziming (AI-assisted, Claude)"
+it got stuck in the machine,recover_swallowed_card|dispute_ATM_withdrawal,ask_clarification,"ziming (AI-assisted, Claude)"
+where is the nearest one,find_ATM|find_branch,ask_clarification,"ziming (AI-assisted, Claude)"
+I need money,apply_for_loan|make_transfer|find_ATM,ask_clarification,"ziming (AI-assisted, Claude)"
+something's off with my balance,check_recent_transactions|check_current_balance_on_card|dispute_ATM_withdrawal,ask_clarification,"ziming (AI-assisted, Claude)"
+can you help me with my mortgage,apply_for_mortgage|cancel_mortgage|check_mortgage_payments,ask_clarification,"ziming (AI-assisted, Claude)"
+I'd like to open one,create_account|apply_for_loan|apply_for_mortgage,ask_clarification,"ziming (AI-assisted, Claude)"
+how do I send it back,cancel_transfer|make_transfer,ask_clarification,"ziming (AI-assisted, Claude)"
+the transfer??,make_transfer|cancel_transfer,ask_clarification,"ziming (AI-assisted, Claude)"
+I want to set it up,set_up_password|activate_card|create_account,ask_clarification,"ziming (AI-assisted, Claude)"
+it was charged,check_fees|check_card_annual_fee|check_recent_transactions,ask_clarification,"ziming (AI-assisted, Claude)"
+what do I pay each year,check_card_annual_fee|check_fees|check_loan_payments|check_mortgage_payments,ask_clarification,"ziming (AI-assisted, Claude)"
+i forgot it,get_password|set_up_password,ask_clarification,"ziming (AI-assisted, Claude)"
+I want to change my card,cancel_card|block_card|activate_card,ask_clarification,"ziming (AI-assisted, Claude)"
+need help with a withdrawal,dispute_ATM_withdrawal|find_ATM|recover_swallowed_card,ask_clarification,"ziming (AI-assisted, Claude)"
+how much is left,check_current_balance_on_card|check_loan_payments|check_mortgage_payments,ask_clarification,"ziming (AI-assisted, Claude)"
+please stop my card,block_card|cancel_card,ask_clarification,"ziming (AI-assisted, Claude)"
+i lost it,block_card|get_password|recover_swallowed_card,ask_clarification,"ziming (AI-assisted, Claude)"
+is it done yet?,make_transfer|cancel_transfer|apply_for_loan|create_account,ask_clarification,"ziming (AI-assisted, Claude)"

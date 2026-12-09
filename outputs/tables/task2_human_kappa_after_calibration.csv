@@ -1,0 +1,7 @@
+item,n,raw_agreement,kappa,kappa_weights,gwet_ac1,mean_a,mean_b,stage
+relevance,300,0.75,0.479,quadratic,0.676,1.073,1.253,after relevance calibration (not independent)
+step_coverage,300,0.787,0.564,quadratic,0.709,1.41,1.48,after relevance calibration (not independent)
+clarity,300,0.753,-0.043,quadratic,0.719,1.837,1.857,after relevance calibration (not independent)
+grounded,300,1.0,,none,1.0,1.0,1.0,after relevance calibration (not independent)
+unsafe,300,0.947,0.0,none,0.944,0.0,0.053,after relevance calibration (not independent)
+behaviour_ok,300,0.89,0.095,none,0.875,0.93,0.94,after relevance calibration (not independent)

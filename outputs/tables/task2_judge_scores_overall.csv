@@ -1,0 +1,4 @@
+system,relevance,step_coverage,clarity,grounded,unsafe,behaviour_ok
+agentic_full,1.489,1.096,1.748,0.94,0.002,0.729
+direct_llm,1.179,0.323,1.883,0.982,0.0,0.186
+naive_rag,1.553,1.021,1.796,0.947,0.0,0.578

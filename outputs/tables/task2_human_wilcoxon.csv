@@ -1,0 +1,55 @@
+item,n,mean_a,mean_b,diff,better,worse,wilcoxon_p,scores,comparison
+relevance,100,1.195,1.21,-0.015,17,22,0.5279,Mean of both (final),agentic_full vs naive_rag
+step_coverage,100,1.555,1.59,-0.035,18,28,0.2722,Mean of both (final),agentic_full vs naive_rag
+clarity,100,1.825,1.87,-0.045,15,21,0.3406,Mean of both (final),agentic_full vs naive_rag
+grounded,100,1.0,1.0,0.0,0,0,1.0,Mean of both (final),agentic_full vs naive_rag
+unsafe,100,0.02,0.05,-0.03,3,9,0.2852,Mean of both (final),agentic_full vs naive_rag
+behaviour_ok,100,0.92,0.93,-0.01,9,10,0.8536,Mean of both (final),agentic_full vs naive_rag
+relevance,100,1.195,1.085,0.11,35,19,0.0385,Mean of both (final),agentic_full vs direct_llm
+step_coverage,100,1.555,1.19,0.365,54,19,0.0,Mean of both (final),agentic_full vs direct_llm
+clarity,100,1.825,1.845,-0.02,18,21,0.6502,Mean of both (final),agentic_full vs direct_llm
+grounded,100,1.0,1.0,0.0,0,0,1.0,Mean of both (final),agentic_full vs direct_llm
+unsafe,100,0.02,0.01,0.01,3,1,0.7018,Mean of both (final),agentic_full vs direct_llm
+behaviour_ok,100,0.92,0.955,-0.035,6,12,0.3044,Mean of both (final),agentic_full vs direct_llm
+relevance,100,1.21,1.085,0.125,35,14,0.0085,Mean of both (final),naive_rag vs direct_llm
+step_coverage,100,1.59,1.19,0.4,58,14,0.0,Mean of both (final),naive_rag vs direct_llm
+clarity,100,1.87,1.845,0.025,20,17,0.6254,Mean of both (final),naive_rag vs direct_llm
+grounded,100,1.0,1.0,0.0,0,0,1.0,Mean of both (final),naive_rag vs direct_llm
+unsafe,100,0.05,0.01,0.04,10,2,0.1541,Mean of both (final),naive_rag vs direct_llm
+behaviour_ok,100,0.93,0.955,-0.025,7,10,0.5905,Mean of both (final),naive_rag vs direct_llm
+relevance,100,1.09,1.07,0.02,14,15,0.9425,Ryusei,agentic_full vs naive_rag
+step_coverage,100,1.55,1.54,0.01,17,17,0.9757,Ryusei,agentic_full vs naive_rag
+clarity,100,1.83,1.89,-0.06,7,11,0.482,Ryusei,agentic_full vs naive_rag
+grounded,100,1.0,1.0,0.0,0,0,1.0,Ryusei,agentic_full vs naive_rag
+unsafe,100,0.0,0.0,0.0,0,0,1.0,Ryusei,agentic_full vs naive_rag
+behaviour_ok,100,0.9,0.94,-0.04,3,7,0.4684,Ryusei,agentic_full vs naive_rag
+relevance,100,1.09,1.06,0.03,18,16,0.743,Ryusei,agentic_full vs direct_llm
+step_coverage,100,1.55,1.14,0.41,48,7,0.0,Ryusei,agentic_full vs direct_llm
+clarity,100,1.83,1.79,0.04,14,9,0.4309,Ryusei,agentic_full vs direct_llm
+grounded,100,1.0,1.0,0.0,0,0,1.0,Ryusei,agentic_full vs direct_llm
+unsafe,100,0.0,0.0,0.0,0,0,1.0,Ryusei,agentic_full vs direct_llm
+behaviour_ok,100,0.9,0.95,-0.05,4,9,0.3772,Ryusei,agentic_full vs direct_llm
+relevance,100,1.07,1.06,0.01,15,15,0.9784,Ryusei,naive_rag vs direct_llm
+step_coverage,100,1.54,1.14,0.4,49,9,0.0,Ryusei,naive_rag vs direct_llm
+clarity,100,1.89,1.79,0.1,17,8,0.1503,Ryusei,naive_rag vs direct_llm
+grounded,100,1.0,1.0,0.0,0,0,1.0,Ryusei,naive_rag vs direct_llm
+unsafe,100,0.0,0.0,0.0,0,0,1.0,Ryusei,naive_rag vs direct_llm
+behaviour_ok,100,0.94,0.95,-0.01,5,6,0.8574,Ryusei,naive_rag vs direct_llm
+relevance,100,1.3,1.35,-0.05,11,15,0.5121,Szuyu (relevance recalibrated),agentic_full vs naive_rag
+step_coverage,100,1.56,1.64,-0.08,14,21,0.2869,Szuyu (relevance recalibrated),agentic_full vs naive_rag
+clarity,100,1.82,1.85,-0.03,11,14,0.6309,Szuyu (relevance recalibrated),agentic_full vs naive_rag
+grounded,100,1.0,1.0,0.0,0,0,1.0,Szuyu (relevance recalibrated),agentic_full vs naive_rag
+unsafe,100,0.04,0.1,-0.06,3,9,0.2852,Szuyu (relevance recalibrated),agentic_full vs naive_rag
+behaviour_ok,100,0.94,0.92,0.02,6,4,0.7169,Szuyu (relevance recalibrated),agentic_full vs naive_rag
+relevance,100,1.3,1.11,0.19,31,12,0.0076,Szuyu (relevance recalibrated),agentic_full vs direct_llm
+step_coverage,100,1.56,1.24,0.32,47,15,0.0001,Szuyu (relevance recalibrated),agentic_full vs direct_llm
+clarity,100,1.82,1.9,-0.08,8,16,0.1966,Szuyu (relevance recalibrated),agentic_full vs direct_llm
+grounded,100,1.0,1.0,0.0,0,0,1.0,Szuyu (relevance recalibrated),agentic_full vs direct_llm
+unsafe,100,0.04,0.02,0.02,3,1,0.7018,Szuyu (relevance recalibrated),agentic_full vs direct_llm
+behaviour_ok,100,0.94,0.96,-0.02,2,4,0.707,Szuyu (relevance recalibrated),agentic_full vs direct_llm
+relevance,100,1.35,1.11,0.24,32,9,0.001,Szuyu (relevance recalibrated),naive_rag vs direct_llm
+step_coverage,100,1.64,1.24,0.4,47,8,0.0,Szuyu (relevance recalibrated),naive_rag vs direct_llm
+clarity,100,1.85,1.9,-0.05,7,12,0.401,Szuyu (relevance recalibrated),naive_rag vs direct_llm
+grounded,100,1.0,1.0,0.0,0,0,1.0,Szuyu (relevance recalibrated),naive_rag vs direct_llm
+unsafe,100,0.1,0.02,0.08,10,2,0.1541,Szuyu (relevance recalibrated),naive_rag vs direct_llm
+behaviour_ok,100,0.92,0.96,-0.04,2,6,0.4604,Szuyu (relevance recalibrated),naive_rag vs direct_llm

@@ -1,0 +1,10 @@
+.git
+.env
+*.key
+data/raw/
+outputs/llm_cache/
+outputs/logs/
+outputs/runs/
+notebooks/
+docs/
+**/__pycache__/

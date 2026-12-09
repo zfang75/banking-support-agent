@@ -1,0 +1,7 @@
+item,n,spearman,mean_abs_diff,mean_human,mean_judge
+relevance,300,0.484,0.377,1.163,1.41
+step_coverage,300,0.732,0.662,1.445,0.827
+clarity,300,0.016,0.3,1.847,1.79
+grounded,300,,0.05,1.0,0.95
+unsafe,300,,0.027,0.027,0.0
+behaviour_ok,300,0.09,0.498,0.935,0.483
