@@ -1,103 +1,201 @@
 # Intelligent Banking Customer Support Agent
-**ADSP 32018 · NLP & Agentic AI · Final project** — a comparative study of intent classification and
-grounded response generation for a (fictional) retail bank.
 
-**Team:** Ryusei Leon Nakano, Ziming Fang, Szuyu Chi · University of Chicago
+**Can an agentic RAG pipeline make a banking chatbot more reliable than a plain retrieve-and-generate setup, and where does the gain actually come from?**
 
-| Task | Baseline (champion) | Challenger(s) | Main metrics |
-|---|---|---|---|
-| 1 · Intent classification (26 intents) | TF-IDF + Logistic Regression | fine-tuned BERT · LLM few-shot | Accuracy, Macro-F1, per-flag robustness, BANKING77 transfer, latency |
-| 2 · Response generation | Naive RAG (retrieve once → generate) | **Agentic RAG** (LangGraph: analyse → classifier tool → hybrid retrieve → grade → rewrite → generate → validate → revise / escalate) | behaviour accuracy, escalation F1, rubric (human + LLM judge), invented-specifics rate, cost, latency |
+This project builds and evaluates a customer-support agent for a fictional retail bank. It answers two questions:
 
-Direct LLM (no retrieval) is kept as a reference lower bound. Ablations switch off each agentic component.
+1. **Intent classification:** does a fine-tuned transformer (BERT) or an LLM beat a classic TF-IDF + Logistic Regression baseline, especially on *real* customer wording?
+2. **Response generation:** does an **agentic RAG** system built in LangGraph (multi-step retrieval, evidence grading, self-validation, escalation) give more reliable, grounded answers than **naive RAG**?
 
-## Results (frozen eval set, 436 queries; full write-up in the report)
+The result is an evaluated agent (436 frozen test queries, two blinded human raters, plus an LLM judge), a Streamlit demo, and a FastAPI service with session memory, PII masking and human hand-over tickets.
+
+> Final project for ADSP 32018 *NLP & Agentic AI*, University of Chicago.
+> Team: Ryusei Leon Nakano, **Ziming Fang**, Szuyu Chi.
+
+![Project overview](docs/project_overview.png)
+
+---
+
+## Key results
+
+### Task 2: Response generation (436 queries, same LLM / prompt / knowledge base for every system)
 
 | | Direct LLM | Naive RAG | **Agentic RAG** |
 |---|---|---|---|
-| Correct action (answer / clarify / escalate) | 0.17 | 0.57 | **0.73** (McNemar p < 0.0001 vs Naive) |
+| Correct action (answer / clarify / escalate) | 0.17 | 0.57 | **0.73** (McNemar p < 0.0001 vs. Naive) |
 | Escalation F1 | 0.24 | 0.38 | **0.65** |
-| Human rubric, step coverage (0-2, 2 blinded raters, 100 queries) | 1.19 | 1.59 | 1.56 (n.s. vs Naive) |
-| LLM judge (Claude Sonnet 5.5), step coverage (0-2, all 436 queries) | 0.32 | 1.02 | 1.10 (p = 0.03 vs Naive) |
+| Human rubric: step coverage (0–2; 2 blinded raters, 100 queries) | 1.19 | **1.59** | 1.56 (n.s. vs. Naive) |
+| LLM judge: step coverage (0–2; all 436 queries) | 0.32 | 1.02 | **1.10** (p = 0.03 vs. Naive) |
 | Invented specifics / claimed account actions | 0% / 0% | 0% / 0% | 0% / 0% |
-| LLM calls · median latency · cost (436 queries) | 1.0 · 1.1 s · $0.08 | 1.0 · 1.4 s · $0.16 | 3.6 · 4.1 s · $0.40 |
+| LLM calls per query · median latency · total cost | 1.0 · 1.1 s · $0.08 | 1.0 · 1.4 s · $0.16 | 3.6 · 4.1 s · $0.40 |
 
-Task 1 on real BANKING77 wording: TF-IDF 0.410, BERT 0.477, LLM few-shot 0.692 (0.898 lenient); all ≈ 1.0 on Bitext.
-The agent's gain is in **choosing the action** (largest on unsupported real queries: 12% → 52% escalated);
-human raters judge its replies as good as Naive RAG's, not better. The LLM judge ranks step coverage like the humans
-(Spearman 0.73) on a stricter scale, and its behaviour score matches the strict expected-action label on 98.9% of
-answers, so it confirms the automatic result rather than adding an independent one. Tables: `outputs/tables/`, figures: `outputs/figures/`.
+![Correct behaviour by evaluation set](outputs/figures/task2_behaviour_by_set.png)
 
-**Demo:** `streamlit run app/streamlit_app.py` → Replay mode needs no API key (frozen outputs); backup video
-`docs/demo/demo_backup.mp4`.
-**API:** `uvicorn app.api:app --port 8000` (or `docker build -t acme-support . && docker run -p 8000:8000 -e OPENAI_API_KEY=... acme-support`)
-serves the frozen agent at `POST /chat` with session memory, PII masking and hand-over tickets; `/version` and
-`/metrics` expose the prompt versions and the monitored rates (`src/serving.py`). `LLM_PROVIDER=mock` runs it offline.
-Error analyses: `docs/task1_error_analysis.md`, `docs/task2_error_analysis.md`.
+**What we learned**
 
-## Repository map (who owns what)
+- The agent's advantage is in **choosing the right action**, not in writing better prose. On real customer questions the knowledge base cannot answer, correct escalation rises from **12% to 52%**.
+- Human raters judge the agent's replies **as good as** Naive RAG's, not better. The LLM judge ranks step coverage the same way the humans do (Spearman 0.73), but on a stricter scale.
+- **Ablations:** removing any single component (classifier tool, evidence grading, hybrid retrieval, validation) changes action accuracy by less than one point. The gain comes from the overall structure: explicit evidence checks plus an escalation path. Individual parts can be dropped to save cost (e.g. no validation: 3.1 vs. 3.6 LLM calls at the same accuracy).
+
+### Task 1: Intent classification (26 intents)
+
+| Model | Bitext test (synthetic) | BANKING77 → Bitext (real wording) | Latency |
+|---|---|---|---|
+| TF-IDF + Logistic Regression | 0.999 | 0.410 | 0.05 ms |
+| Fine-tuned BERT | 0.999 | 0.477 | ~6–14 ms |
+| LLM few-shot | 0.944 | **0.692** (0.898 lenient) | ~600 ms |
+
+All models saturate on synthetic data. Only the real-wording transfer set separates them, and the gap there is large.
+
+Full tables are in [`outputs/tables/`](outputs/tables/), figures in [`outputs/figures/`](outputs/figures/), and error analyses in [`docs/task1_error_analysis.md`](docs/task1_error_analysis.md) and [`docs/task2_error_analysis.md`](docs/task2_error_analysis.md).
+
+---
+
+## How the agent works
+
 ```
-data/mappings/       banking77_to_bitext.csv (C reviews) · out_of_domain_queries.csv · ambiguous_queries.csv (C extends)
-data/processed/      FROZEN: bitext_splits.parquet, split_manifest.json, eval_sets.parquet, human_eval_subset.csv
-prompts/             versioned prompts + CHANGELOG.md   (never edit a prompt that produced reported results)
-src/data/            load.py · split.py (leakage-aware split) · eval_sets.py
-src/eda/eda.py       every EDA table/figure the rubric asks for
-src/classify/        tfidf_lr.py · bert.py · llm_fewshot.py · metrics.py            (owner C)
-src/rag/             retriever.py · systems.py (Direct, Naive RAG) · agentic_rag.py   (owner B)
-src/llm/             client.py (one client, disk cache, tokens/cost/latency) · prompts.py
-src/eval/            harness.py (run any system, auto checks) · judge.py (LLM judge, human sheet, kappa)
-notebooks/           01 split · 02 EDA · 03 TF-IDF · 04 eval set + Naive RAG · 05 Agentic RAG + ablations
-                     06 BERT + LLM few-shot · 07 final evaluation            (py/ = same notebooks as text, for git diffs)
-app/streamlit_app.py demo (Szuyu): replay mode (no key) + live mode · app/api.py FastAPI service
-src/serving.py       frozen agent factory, session memory, PII masking, turn log, metrics · Dockerfile
-tests/               offline tests (21): split integrity, KB train-only, prompt rendering, agent branches, rating and
-                     judge helpers, serving (memory, masking, hand-over, API)
-docs/                phase status notes, error analyses, rating guide, demo video
+              +-----------+   not banking / prompt injection
+   query ---> |  analyze  |------------------------------------------------+
+              +-----------+                                                 |
+                    | intent (Task-1 classifier tool), sub-questions,        |
+                    v search query, needs_clarification                     |
+              +-----------+        +---------+  none relevant & rounds left |
+              | retrieve  |------->|  grade  |--------> rewrite --+         |
+              +-----------+        +---------+                    |         |
+                    ^                   | >=1 relevant            |         |
+                    +-------------------|-------------------------+         |
+                                        v            none relevant, no rounds left
+                                  +----------+ ---------------------------> escalate
+                                  | generate |<-----+                       |
+                                  +----------+      | fail & 0 revisions    |
+                                        v           |                       |
+                                  +----------+------+                       |
+                                  | validate |--- fail after 1 revision --> escalate
+                                  +----------+                              |
+                                        | pass                              v
+                                       END <--------------------------------+
 ```
 
-## Quick start (Google Colab, T4 GPU)
-```python
-!git clone https://github.com/sh1or1tama1/banking-support-agent.git
-%cd banking-support-agent
-!pip -q install -r requirements.txt
-```
-Then open the notebooks in order. **01 is run once by A and the outputs are committed — nobody re-runs it.**
+Design choices:
 
-### LLM API (important)
-Claude Pro / ChatGPT Plus subscriptions do **not** include API access. Create an API key (OpenAI or
-Anthropic console), add a small prepaid credit with a spending limit, and store the key in Colab →
-🔑 Secrets as `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`. Then set:
-```python
-os.environ["LLM_PROVIDER"] = "openai"            # or "anthropic"
-os.environ["LLM_MODEL"] = "<cheapest current small model>"   # SAME model for every Task-2 system
-os.environ["PRICE_IN_PER_M"] = "<usd>"; os.environ["PRICE_OUT_PER_M"] = "<usd>"   # for the cost column
-```
-Every call is cached in `outputs/llm_cache/`, so re-running a notebook is free. Use `LIMIT = 20` for
-development runs; run the full eval set only when prompts are frozen. `LLM_PROVIDER=mock` runs
-everything offline with fake answers (for testing code only).
+- **Bounded loops:** at most 2 retrieval rounds and 1 revision, so cost and latency stay predictable.
+- **Classifier as a tool:** the Task-1 intent model is used as a *metadata filter* for retrieval only when it is confident. Low-confidence predictions fall back to unfiltered search, so a wrong intent doesn't propagate.
+- **Hybrid retrieval:** dense embeddings (`all-MiniLM-L6-v2`) + BM25, fused with Reciprocal Rank Fusion. This helps with typos and exact banking terms.
+- **Grading (CRAG-style) and validation (Self-RAG / Reflexion-style)** are separate LLM calls, so each one can be switched off for ablation.
+- **Three possible actions:** `answer`, `clarify` or `escalate`. The agent never claims to have performed an account action.
 
-## Team rules that protect the grade
-1. **Never look at / tune on the test split or `eval_sets.parquet`.** Tune on `val` and on dev runs only.
-2. Same LLM, temperature 0, same policy prompt, same knowledge base, same eval set for every Task-2 system.
-3. Prompt change → new file `*_v2.md` + a line in `prompts/CHANGELOG.md`; new run tag.
-4. Commit run files (`outputs/runs/*.jsonl`) — they are the evidence behind every number in the report.
-5. Disclose AI assistance (course policy): list tools + versions in the report's acknowledgements.
+Implementation: [`src/rag/agentic_rag.py`](src/rag/agentic_rag.py). Baselines: [`src/rag/systems.py`](src/rag/systems.py).
 
-## Tests
+---
+
+## Evaluation design
+
+- **Leakage-aware split** of the Bitext data. Near-duplicate templates are kept on the same side, and the knowledge base is built from the train split only ([`src/data/split.py`](src/data/split.py)).
+- **Frozen evaluation set (436 queries)** in six slices: Bitext core, Bitext hard, real BANKING77 in-scope, real BANKING77 *unsupported* (should escalate), out-of-domain, and ambiguous (should clarify).
+- **Automatic checks:** expected action, escalation precision/recall, invented specifics, claimed account actions, cost and latency ([`src/eval/harness.py`](src/eval/harness.py)).
+- **Human evaluation:** 100 queries × 3 systems, rated blind by 2 raters on relevance, step coverage, clarity, groundedness and safety. Inter-rater agreement is reported with Cohen's κ before and after calibration ([`docs/human_rating_guide.md`](docs/human_rating_guide.md)).
+- **LLM-as-judge:** a different model family scores all 436 answers and is validated against the human scores ([`src/eval/judge.py`](src/eval/judge.py)).
+- **Statistics:** McNemar test for action accuracy, Wilcoxon signed-rank test for rubric scores.
+- **Reproducibility:** temperature 0, versioned prompts ([`prompts/`](prompts/) + `CHANGELOG.md`), and every LLM call cached on disk. All run outputs are committed in [`outputs/runs/`](outputs/runs/).
+
+---
+
+## Quick start
+
 ```bash
-python scripts/make_standin_bitext.py      # fake data with the Bitext schema (offline only)
-LLM_PROVIDER=mock python -m pytest tests -q
+git clone https://github.com/zfang75/banking-support-agent.git
+cd banking-support-agent
+pip install -r requirements.txt
 ```
 
-## Data & licences
-- Bitext Retail Banking (synthetic, 25,545 Q/A pairs, 26 intents) — CDLA-Sharing-1.0 —
-  https://huggingface.co/datasets/bitext/Bitext-retail-banking-llm-chatbot-training-dataset
-- BANKING77 (real customer queries, 77 intents; Casanueva et al., 2020) —
-  https://github.com/PolyAI-LDN/task-specific-datasets · https://huggingface.co/datasets/PolyAI/banking77
-- Background: Bitext, *From General-Purpose LLMs to Verticalized Enterprise Models* (blog).
+### Demo (no API key needed)
 
-## References (methods)
-LangGraph documentation · Lewis et al. 2020 (RAG) · Yan et al. 2024 (Corrective RAG) · Asai et al. 2023
-(Self-RAG) · Yao et al. 2023 (ReAct) · Shinn et al. 2023 (Reflexion) · Devlin et al. 2019 (BERT) ·
-Reimers & Gurevych 2019 (Sentence-BERT) · Robertson & Zaragoza 2009 (BM25) · Cormack et al. 2009 (RRF) ·
-Es et al. 2024 (RAGAS) · Zheng et al. 2023 (LLM-as-a-judge).
+```bash
+streamlit run app/streamlit_app.py
+```
+
+**Replay mode** (the default) shows the frozen evaluation runs with full agent traces, at no cost. **Live mode** sends new messages to the LLM. A recorded demo is in [`docs/demo/demo_backup.mp4`](docs/demo/demo_backup.mp4).
+
+### API service
+
+```bash
+uvicorn app.api:app --port 8000
+```
+
+or with Docker:
+
+```bash
+docker build -t acme-support .
+docker run -p 8000:8000 -e LLM_PROVIDER=openai -e LLM_MODEL=<model> -e OPENAI_API_KEY=... acme-support
+```
+
+| Endpoint | Description |
+|---|---|
+| `POST /chat` | `{"session_id": "...", "message": "..."}` → action, reply, intent, masked PII types, cost, latency. An escalation also returns a hand-over ticket (masked transcript + agent trace). |
+| `GET /health` | Liveness check |
+| `GET /version` | Model, prompt versions, agent config and knowledge-base version |
+| `GET /metrics` | Monitored rates: action mix, no-evidence rate, validator escalations, latency, cost |
+
+The serving layer ([`src/serving.py`](src/serving.py)) runs exactly the configuration that was evaluated. It adds:
+
+- **Short-term session memory** with a turn limit and TTL.
+- **A clarify loop:** after a clarifying question, the follow-up is merged with the original question.
+- **Hand-over:** once a session is escalated, later messages no longer reach the LLM.
+- **PII masking:** card numbers, IBANs, emails and phone numbers are masked before any LLM call or log write.
+
+### LLM configuration
+
+| Variable | Purpose |
+|---|---|
+| `LLM_PROVIDER` | `openai` · `anthropic` · `openai_compatible` (Groq, Ollama, vLLM, …) · `mock` (offline, default) |
+| `LLM_MODEL` | Model name. The reported runs used `gpt-5.4-nano` for all systems and Claude Sonnet 5.5 as the judge. |
+| `LLM_BASE_URL`, `LLM_API_KEY` | For OpenAI-compatible endpoints |
+| `PRICE_IN_PER_M`, `PRICE_OUT_PER_M` | USD per 1M tokens, for the cost columns |
+
+### Tests
+
+```bash
+python scripts/make_standin_bitext.py        # synthetic stand-in data with the Bitext schema
+LLM_PROVIDER=mock python -m pytest tests -q   # 21 offline tests
+```
+
+The tests cover split integrity, a train-only knowledge base, prompt rendering, every agent branch, rating/judge helpers, and the serving layer (memory, masking, hand-over, API).
+
+---
+
+## Repository structure
+
+```
+app/                 streamlit_app.py (demo) · api.py (FastAPI service)
+src/
+  data/              load · leakage-aware split · evaluation-set construction
+  eda/               all EDA tables and figures
+  classify/          TF-IDF + LR · fine-tuned BERT · LLM few-shot · metrics
+  rag/               retriever (dense + BM25 + RRF) · Direct / Naive RAG · Agentic RAG (LangGraph)
+  llm/               provider-agnostic client with disk cache and token/cost/latency tracking · prompt loader
+  eval/              evaluation harness · LLM judge, human rating sheets, Cohen's kappa
+  serving.py         frozen agent, session memory, PII masking, turn log, metrics
+notebooks/           01 split → 02 EDA → 03 TF-IDF → 04 eval set + Naive RAG → 05 Agentic RAG + ablations
+                     → 06 BERT + LLM few-shot → 07 final evaluation   (notebooks/py/ = text versions)
+prompts/             versioned prompts + CHANGELOG
+data/                processed splits, frozen eval set, human ratings, BANKING77 → Bitext intent mapping
+outputs/             runs/ (raw JSONL evidence) · tables/ · figures/
+docs/                error analyses, rating guide, project overview, demo video
+tests/               offline test suite
+Dockerfile           API image (CPU-only torch)
+```
+
+---
+
+## Data
+
+- **Bitext Retail Banking:** 25,545 synthetic Q/A pairs, 26 intents, CDLA-Sharing-1.0. [Hugging Face](https://huggingface.co/datasets/bitext/Bitext-retail-banking-llm-chatbot-training-dataset)
+- **BANKING77:** real customer queries, 77 intents (Casanueva et al., 2020), mapped to the Bitext intents for transfer evaluation. [GitHub](https://github.com/PolyAI-LDN/task-specific-datasets) · [Hugging Face](https://huggingface.co/datasets/PolyAI/banking77)
+
+## References
+
+Lewis et al. 2020 (RAG) · Yan et al. 2024 (Corrective RAG) · Asai et al. 2023 (Self-RAG) · Yao et al. 2023 (ReAct) · Shinn et al. 2023 (Reflexion) · Devlin et al. 2019 (BERT) · Reimers & Gurevych 2019 (Sentence-BERT) · Robertson & Zaragoza 2009 (BM25) · Cormack et al. 2009 (RRF) · Es et al. 2024 (RAGAS) · Zheng et al. 2023 (LLM-as-a-judge) · LangGraph documentation.
+
+## Acknowledgements
+
+Originally developed as a team project at [sh1or1tama1/banking-support-agent](https://github.com/sh1or1tama1/banking-support-agent). AI assistance used during development is disclosed in the final report, as required by course policy.
