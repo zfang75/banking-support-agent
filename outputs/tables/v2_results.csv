@@ -1,0 +1,5 @@
+system,label,n,behaviour_accuracy,escalation_precision,escalation_recall,escalation_f1,bitext_core,bitext_hard,b77_real_inscope,b77_unsupported,out_of_domain,ambiguous,mean_llm_calls,median_latency_s,total_cost_usd
+direct_llm,Direct LLM (v1),436,0.1743,0.7857,0.1447,0.2444,0.0481,0.04,0.17,0.0,0.7333,1.0,1.0,1.09,0.0774
+naive_rag,Naive RAG (v1),436,0.5734,0.7755,0.25,0.3781,0.8846,0.96,0.47,0.123,0.7667,0.8333,1.0,1.434,0.1578
+agentic_full,Agentic RAG (v1),436,0.7339,0.7165,0.5987,0.6523,0.9423,0.92,0.6,0.5246,0.9,0.8333,3.638,4.102,0.3982
+v2_agentic_gate,Agentic RAG + escalation gate,436,0.8394,0.7919,0.9013,0.8431,0.9423,0.92,0.6,0.9016,0.9,0.8333,3.057,3.928,0.3475

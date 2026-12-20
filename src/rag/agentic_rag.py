@@ -23,6 +23,9 @@ v0 scaffold - runs end-to-end; member B tunes prompts, adds re-ranking, and runs
                                         | pass                              v
                                        END <--------------------------------+
 
+v2 (off by default): with cfg.use_escalation_gate, a cheap classifier runs right after `analyze`; if it is confident
+that the knowledge base cannot answer (p >= threshold), the query goes straight to `escalate` (src/rag/escalation_gate.py).
+
 Design choices worth defending in Q&A
 - Bounded loops (max 2 retrieval rounds, max 1 revision) -> predictable cost/latency, no infinite loops.
 - Intent from the Task-1 classifier is used as a METADATA FILTER for retrieval (tool use) when
@@ -58,6 +61,9 @@ class AgenticConfig:
     max_retrieval_rounds: int = 2
     max_revisions: int = 1
     k: int = 3
+    # v2: escalation gate (src/rag/escalation_gate.py). Off by default -> the graph is exactly the frozen v1 agent.
+    use_escalation_gate: bool = False
+    escalation_gate_threshold: Optional[float] = None  # None -> the threshold stored in the gate (chosen on dev data)
 
 
 class State(TypedDict, total=False):
@@ -77,6 +83,8 @@ class State(TypedDict, total=False):
     final_action: str
     final_answer: str
     escalation_reason: str
+    gate_p: Optional[float]
+    gate_escalate: bool
     out: dict
 
 
@@ -85,9 +93,11 @@ class AgenticRAG(_Base):
 
     def __init__(self, llm: LLMClient, dense, bm25=None, intents: list[str] | None = None,
                  classifier: Callable[[str], tuple[str, float]] | None = None,
-                 cfg: AgenticConfig | None = None, name: str | None = None, prompt_version: str = "v1"):
+                 cfg: AgenticConfig | None = None, name: str | None = None, prompt_version: str = "v1",
+                 escalation_gate: Callable[[str], float] | None = None):
         super().__init__(llm)
         self.dense, self.bm25, self.classifier = dense, bm25, classifier
+        self.escalation_gate = escalation_gate  # query -> p(needs a human); used only if cfg.use_escalation_gate
         self.cfg = cfg or AgenticConfig()
         self.intents = intents or sorted(dense.kb["intent"].unique())
         if name:
@@ -117,11 +127,22 @@ class AgenticRAG(_Base):
         if self.cfg.use_classifier_tool and self.classifier is not None:
             intent, conf = self.classifier(s["query"])  # TOOL CALL: Task-1 model
             s["out"]["trace"].append({"step": "tool:intent_classifier", "output": [intent, round(conf, 3)]})
-        return {"intent": intent if intent in self.intents else None, "intent_conf": float(conf),
-                "is_banking": bool(a.get("is_banking", True)),
-                "needs_clarification": bool(a.get("needs_clarification", False)),
-                "sub_questions": a.get("sub_questions") or [],
-                "search_query": a.get("search_query") or s["query"], "rounds": 0, "revisions": 0, "feedback": ""}
+        upd = {"intent": intent if intent in self.intents else None, "intent_conf": float(conf),
+               "is_banking": bool(a.get("is_banking", True)),
+               "needs_clarification": bool(a.get("needs_clarification", False)),
+               "sub_questions": a.get("sub_questions") or [],
+               "search_query": a.get("search_query") or s["query"], "rounds": 0, "revisions": 0, "feedback": ""}
+        if self.cfg.use_escalation_gate and self.escalation_gate is not None and upd["is_banking"]:
+            # v2 TOOL CALL: a confident "the knowledge base cannot answer this" goes straight to hand-over,
+            # instead of the clarifying question the v1 agent tends to ask on unsupported requests.
+            thr = self.cfg.escalation_gate_threshold
+            thr = getattr(self.escalation_gate, "threshold", 0.5) if thr is None else thr
+            p = float(self.escalation_gate(s["query"]))
+            s["out"]["trace"].append({"step": "tool:escalation_gate", "output": [round(p, 4), round(thr, 4)]})
+            upd.update(gate_p=p, gate_escalate=p >= thr)
+            if p >= thr:
+                upd["escalation_reason"] = f"escalation gate: p={p:.3f} >= {thr:.3f}"
+        return upd
 
     def retrieve(self, s: State) -> State:
         use_filter = s.get("intent") and s.get("intent_conf", 0) >= self.cfg.intent_conf_threshold
@@ -186,7 +207,7 @@ class AgenticRAG(_Base):
         for n in ("analyze", "retrieve", "grade", "rewrite", "generate", "validate", "escalate"):
             g.add_node(n, getattr(self, n))
         g.set_entry_point("analyze")
-        g.add_conditional_edges("analyze", lambda s: "retrieve" if s["is_banking"] else "escalate",
+        g.add_conditional_edges("analyze", lambda s: "retrieve" if s["is_banking"] and not s.get("gate_escalate") else "escalate",
                                 {"retrieve": "retrieve", "escalate": "escalate"})
         g.add_edge("retrieve", "grade")
 
@@ -218,6 +239,7 @@ class AgenticRAG(_Base):
             context_scores=[round(h["score"], 4) for h in hits],
             predicted_intent=final.get("intent"), retrieval_rounds=final.get("rounds", 0),
             revisions=final.get("revisions", 0), escalation_reason=final.get("escalation_reason"),
+            escalation_gate_p=final.get("gate_p"),
             parse_ok=(final.get("draft") or {}).get("parse_ok", True),
             prompt_version="+".join(p.version for p in self.p.values()),
             config=self.cfg.__dict__.copy(), wall_time_s=round(time.perf_counter() - t0, 3),

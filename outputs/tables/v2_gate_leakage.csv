@@ -1,0 +1,2 @@
+b77_train_rows,dropped_low_confidence_intent,eval_exact_duplicates,eval_near_duplicates_dropped,dev_near_duplicates_dropped,rows_after_filtering,gate_train_rows,holdout_rows,escalate_share_train,escalate_share_holdout,n_intents,bitext_train_rows,bitext_near_duplicates_removed,bitext_negatives_used,bitext_per_intent
+10003,322,2,44,18,9619,7695,1924,0.8201,0.8212,74,17882,3206,3900,150

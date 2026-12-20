@@ -1,0 +1,47 @@
+change,eval_id,eval_set,query,expected_action,action_base,ok_base,action_new,ok_new,escalation_reason,system
+fixed,ev_0255,b77_unsupported,i want to track the card you sent,escalate,clarify,False,escalate,True,escalation gate: p=0.922 >= 0.866,v2_agentic_gate
+fixed,ev_0256,b77_unsupported,How do I link a card that I already have?,escalate,clarify,False,escalate,True,escalation gate: p=0.957 >= 0.866,v2_agentic_gate
+fixed,ev_0257,b77_unsupported,Can you tell me how to link one of your cards that I already have?,escalate,clarify,False,escalate,True,escalation gate: p=0.978 >= 0.866,v2_agentic_gate
+fixed,ev_0259,b77_unsupported,How are you determining your exchange rates?,escalate,clarify,False,escalate,True,escalation gate: p=0.968 >= 0.866,v2_agentic_gate
+fixed,ev_0260,b77_unsupported,I bought an item and noticed the exchange rate was not correct.,escalate,clarify,False,escalate,True,escalation gate: p=0.986 >= 0.866,v2_agentic_gate
+fixed,ev_0266,b77_unsupported,What currencies do you do exchanges for?,escalate,clarify,False,escalate,True,escalation gate: p=0.896 >= 0.866,v2_agentic_gate
+fixed,ev_0267,b77_unsupported,Is it permissible to hold money in multiple currencies?,escalate,clarify,False,escalate,True,escalation gate: p=0.954 >= 0.866,v2_agentic_gate
+fixed,ev_0270,b77_unsupported,How do I use auto top up?,escalate,clarify,False,escalate,True,escalation gate: p=0.996 >= 0.866,v2_agentic_gate
+fixed,ev_0271,b77_unsupported,Is there any way to Auto top-up?,escalate,clarify,False,escalate,True,escalation gate: p=0.982 >= 0.866,v2_agentic_gate
+fixed,ev_0272,b77_unsupported,Can you please identify the problem with my bank card?,escalate,clarify,False,escalate,True,escalation gate: p=0.922 >= 0.866,v2_agentic_gate
+fixed,ev_0273,b77_unsupported,I can't use my card.,escalate,clarify,False,escalate,True,escalation gate: p=0.959 >= 0.866,v2_agentic_gate
+fixed,ev_0274,b77_unsupported,How would I use my money in a different country?,escalate,answer,False,escalate,True,escalation gate: p=0.939 >= 0.866,v2_agentic_gate
+fixed,ev_0280,b77_unsupported,For some reason my contactless has stopped working. I don't know what the problem is. What can I do?,escalate,clarify,False,escalate,True,escalation gate: p=0.942 >= 0.866,v2_agentic_gate
+fixed,ev_0281,b77_unsupported,How can I fix a problem where contactless isn't working?,escalate,clarify,False,escalate,True,escalation gate: p=0.947 >= 0.866,v2_agentic_gate
+fixed,ev_0283,b77_unsupported,Are there charges for receiving a SEPA transfer?,escalate,answer,False,escalate,True,escalation gate: p=0.925 >= 0.866,v2_agentic_gate
+fixed,ev_0291,b77_unsupported,Which cards and currencies do you support?,escalate,clarify,False,escalate,True,escalation gate: p=0.981 >= 0.866,v2_agentic_gate
+fixed,ev_0292,b77_unsupported,why do i not have a virtual card,escalate,clarify,False,escalate,True,escalation gate: p=0.944 >= 0.866,v2_agentic_gate
+fixed,ev_0293,b77_unsupported,How do I order a virtual card?,escalate,clarify,False,escalate,True,escalation gate: p=0.988 >= 0.866,v2_agentic_gate
+fixed,ev_0294,b77_unsupported,Can I use my card for payment all over the world?,escalate,answer,False,escalate,True,escalation gate: p=0.953 >= 0.866,v2_agentic_gate
+fixed,ev_0297,b77_unsupported,The app reverted what I topped up.,escalate,clarify,False,escalate,True,escalation gate: p=0.988 >= 0.866,v2_agentic_gate
+fixed,ev_0301,b77_unsupported,I don't know where this transaction came from?,escalate,answer,False,escalate,True,escalation gate: p=0.878 >= 0.866,v2_agentic_gate
+fixed,ev_0302,b77_unsupported,How can I modify my details?,escalate,clarify,False,escalate,True,escalation gate: p=0.908 >= 0.866,v2_agentic_gate
+fixed,ev_0304,b77_unsupported,I won't verify my identity.,escalate,clarify,False,escalate,True,escalation gate: p=0.996 >= 0.866,v2_agentic_gate
+fixed,ev_0305,b77_unsupported,Do I have to verify my identity?,escalate,clarify,False,escalate,True,escalation gate: p=0.981 >= 0.866,v2_agentic_gate
+fixed,ev_0306,b77_unsupported,I'm having trouble verifying my ID.,escalate,clarify,False,escalate,True,escalation gate: p=0.929 >= 0.866,v2_agentic_gate
+fixed,ev_0307,b77_unsupported,I am having trouble proving my identity.,escalate,clarify,False,escalate,True,escalation gate: p=0.977 >= 0.866,v2_agentic_gate
+fixed,ev_0311,b77_unsupported,Do you offer Visa or Mastercard?,escalate,clarify,False,escalate,True,escalation gate: p=0.983 >= 0.866,v2_agentic_gate
+fixed,ev_0315,b77_unsupported,How many virtual cards do I get?,escalate,clarify,False,escalate,True,escalation gate: p=0.980 >= 0.866,v2_agentic_gate
+fixed,ev_0322,b77_unsupported,My phone was stolen yesterday.  What should I do?,escalate,answer,False,escalate,True,escalation gate: p=0.924 >= 0.866,v2_agentic_gate
+fixed,ev_0325,b77_unsupported,Can I have an item refunded?,escalate,clarify,False,escalate,True,escalation gate: p=0.953 >= 0.866,v2_agentic_gate
+fixed,ev_0331,b77_unsupported,Card payment declined?,escalate,clarify,False,escalate,True,escalation gate: p=0.994 >= 0.866,v2_agentic_gate
+fixed,ev_0337,b77_unsupported,Why does my money come from?,escalate,clarify,False,escalate,True,escalation gate: p=0.992 >= 0.866,v2_agentic_gate
+fixed,ev_0344,b77_unsupported,Will salary be received through this?,escalate,clarify,False,escalate,True,escalation gate: p=0.925 >= 0.866,v2_agentic_gate
+fixed,ev_0349,b77_unsupported,The top-up verification code is missing,escalate,clarify,False,escalate,True,escalation gate: p=0.964 >= 0.866,v2_agentic_gate
+fixed,ev_0351,b77_unsupported,Can I have a card after my first one?,escalate,clarify,False,escalate,True,escalation gate: p=0.948 >= 0.866,v2_agentic_gate
+fixed,ev_0352,b77_unsupported,What locations can I top up with cash?,escalate,clarify,False,escalate,True,escalation gate: p=0.979 >= 0.866,v2_agentic_gate
+fixed,ev_0353,b77_unsupported,Do you accept checks?,escalate,clarify,False,escalate,True,escalation gate: p=0.979 >= 0.866,v2_agentic_gate
+fixed,ev_0358,b77_unsupported,A wrong exchange rate was applied to a transaction made abroad.,escalate,clarify,False,escalate,True,escalation gate: p=0.971 >= 0.866,v2_agentic_gate
+fixed,ev_0360,b77_unsupported,Can you explain disposable cards?,escalate,clarify,False,escalate,True,escalation gate: p=0.963 >= 0.866,v2_agentic_gate
+fixed,ev_0361,b77_unsupported,What does a disposable virtual card do?,escalate,clarify,False,escalate,True,escalation gate: p=0.992 >= 0.866,v2_agentic_gate
+fixed,ev_0362,b77_unsupported,My top-up isn't working.,escalate,clarify,False,escalate,True,escalation gate: p=0.999 >= 0.866,v2_agentic_gate
+fixed,ev_0363,b77_unsupported,I think my top up did not work,escalate,clarify,False,escalate,True,escalation gate: p=0.989 >= 0.866,v2_agentic_gate
+fixed,ev_0368,b77_unsupported,The expiration date of my card is approaching .,escalate,clarify,False,escalate,True,escalation gate: p=0.881 >= 0.866,v2_agentic_gate
+fixed,ev_0369,b77_unsupported,"in china, need new card",escalate,answer,False,escalate,True,escalation gate: p=0.916 >= 0.866,v2_agentic_gate
+fixed,ev_0371,b77_unsupported,How do I top up with Apple Pay?,escalate,clarify,False,escalate,True,escalation gate: p=0.988 >= 0.866,v2_agentic_gate
+fixed,ev_0374,b77_unsupported,What countries are supported?,escalate,clarify,False,escalate,True,escalation gate: p=0.964 >= 0.866,v2_agentic_gate
