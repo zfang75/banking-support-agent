@@ -1,3 +1,5 @@
 system,n,behaviour_accuracy,escalation_precision,escalation_recall,escalation_f1,bitext_core,bitext_hard,b77_real_inscope,b77_unsupported,out_of_domain,ambiguous,mean_llm_calls,median_latency_s,total_cost_usd
 dev/v2_agentic_full,198,0.7374,0.6269,0.6364,0.6316,1.0,1.0,0.5172,0.5862,1.0,1.0,3.763,4.216,0.1853
 dev/v2_agentic_gate,198,0.8434,0.7159,0.9545,0.8182,1.0,1.0,0.5172,0.9483,1.0,1.0,3.025,4.078,0.156
+dev/v2_naive_rag,198,0.5556,0.95,0.2879,0.4419,0.8421,0.9286,0.431,0.1897,1.0,1.0,1.0,1.333,0.0701
+dev/v2_agentic_lite,198,0.7323,0.6552,0.5758,0.6129,1.0,1.0,0.569,0.5172,1.0,1.0,1.965,2.416,0.1126

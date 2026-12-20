@@ -18,7 +18,8 @@ from src import config as C
 from src.eval.v2 import error_transfer, load, mcnemar_exact, summary_row, with_ok
 
 V1 = {"direct_llm": "Direct LLM (v1)", "naive_rag": "Naive RAG (v1)", "agentic_full": "Agentic RAG (v1)"}
-V2 = {"v2_agentic_gate": "Agentic RAG + escalation gate"}  # phase 2 / 3 systems are added here as they exist
+V2 = {"v2_agentic_gate": "Agentic RAG + escalation gate (phase 1)",
+      "v2_routed": "Confidence-routed: gate + light agent (phase 2, working point chosen on dev)"}
 
 
 def exists(tag):
@@ -50,7 +51,7 @@ def main():
         print("\n" + tr.groupby(["system", "change", "eval_set"]).size().to_string())
 
     dev = pd.read_parquet(C.PROCESSED / "dev_v2_queries.parquet")
-    dtags = [t for t in ("dev/v2_agentic_full", "dev/v2_agentic_gate") if exists(t)]
+    dtags = [t for t in ("dev/v2_agentic_full", "dev/v2_agentic_gate", "dev/v2_naive_rag", "dev/v2_agentic_lite") if exists(t)]
     if dtags:
         dres = pd.DataFrame([summary_row(load(t), dev, t) for t in dtags])
         dres.to_csv(C.TABLES / "v2_dev_results.csv", index=False)

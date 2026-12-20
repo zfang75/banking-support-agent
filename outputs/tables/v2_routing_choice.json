@@ -1,0 +1,14 @@
+{
+  "light_path": "lite",
+  "conf_threshold": 0.0,
+  "gate_max": 0.8656,
+  "rule": "dev accuracy >= phase-1 dev accuracy - 0.01; min cost",
+  "dev": {
+    "behaviour_accuracy": 0.8586,
+    "total_cost_usd": 0.0923,
+    "share_light": 0.7121,
+    "acc_vs_phase1": 0.0152,
+    "cost_vs_v1_agent": -0.5019
+  },
+  "confirmed": "2026-12-20: kept the rule-chosen point. It is degenerate (intent-confidence threshold 0): every query the escalation gate does not stop takes the light agent, so the saving comes from dropping grading and validation, not from confidence routing. The alternative conf>=0.9, p<=0.3 was picked after seeing the sweep and is reported only as a sensitivity check."
+}

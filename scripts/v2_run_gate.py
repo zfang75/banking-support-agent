@@ -10,7 +10,6 @@ Its LLM calls are a subset of the frozen agent's (same prompts until the gate fi
 is already in outputs/llm_cache/.
 """
 import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -19,30 +18,12 @@ import pandas as pd
 
 from src import config as C
 from src.eval.v2 import GuardedLLM, run_v2
-from src.llm.client import LLMClient
-from src.rag.agentic_rag import AgenticConfig, AgenticRAG
-from src.rag.escalation_gate import EscalationGate
-from src.serving import FROZEN_PROMPTS, FROZEN_THRESHOLD, build_systems
-
-
-def make_llm():
-    # the generator of every reported Task-2 result: same provider, model, temperature, max_tokens and prices
-    assert os.getenv("LLM_MODEL") == "gpt-5.4-nano" and os.getenv("LLM_PROVIDER") == "openai", "source .env first"
-    llm = LLMClient(provider="openai", model="gpt-5.4-nano", temperature=0.0, max_tokens=C.LLM_MAX_TOKENS,
-                    price_in_per_m=0.20, price_out_per_m=1.25)
-    from openai import OpenAI
-    llm._client = OpenAI(timeout=60.0, max_retries=2)  # a stalled request fails fast and is retried (cache key unchanged)
-    return llm
+from src.v2_systems import build_v2_systems, make_llm
 
 
 def systems(guard):
-    tool, naive, agent, tool_name = build_systems(guard)
-    assert tool_name == "bert"
-    gate = EscalationGate.load()
-    gated = AgenticRAG(guard, agent.dense, agent.bm25, classifier=tool,
-                       cfg=AgenticConfig(intent_conf_threshold=FROZEN_THRESHOLD, use_escalation_gate=True),
-                       prompt_version=FROZEN_PROMPTS, name="v2_agentic_gate", escalation_gate=gate)
-    return agent, gated, gate
+    s = build_v2_systems(guard)
+    return s["agent_v1"], s["gated"], s["gate"]
 
 
 def main():

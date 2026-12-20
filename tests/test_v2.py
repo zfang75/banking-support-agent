@@ -158,3 +158,47 @@ def test_error_transfer_lists_fixed_and_broken():
                         "escalation_reason": ["gate", "gate", "gate"]})
     t = error_transfer(base, new, ev)
     assert dict(zip(t["eval_id"], t["change"])) == {"e1": "fixed", "e2": "broken"}  # e3: clarify->escalate both OK
+
+
+# ------------------------------------------------------------------ phase 2: confidence router
+class _FakeSystem:
+    def __init__(self, name):
+        self.name, self.queries = name, []
+
+    def answer(self, query):
+        self.queries.append(query)
+        return {"system": self.name, "action": "answer", "answer": self.name, "n_llm_calls": 1, "trace": [{"step": "x"}]}
+
+
+def _router(conf, p, conf_t=0.99, gate_max=0.3):
+    from src.rag.router import ConfidenceRouter
+    light, full = _FakeSystem("light"), _FakeSystem("full")
+    return ConfidenceRouter(light, full, lambda q: ("block_card", conf), lambda q: p, conf_t, gate_max), light, full
+
+
+@pytest.mark.parametrize("conf,p,expected", [(0.999, 0.1, "light"), (0.98, 0.1, "full"), (0.999, 0.5, "full"),
+                                             (0.99, 0.3, "light")])  # thresholds are inclusive
+def test_router_picks_light_only_when_confident_and_answerable(conf, p, expected):
+    r, light, full = _router(conf, p)
+    out = r.answer("q")
+    assert out["route"] == expected and out["routed_system"] == expected and out["system"] == "v2_routed"
+    assert (light.queries, full.queries) == ((["q"], []) if expected == "light" else ([], ["q"]))
+    assert out["trace"][0]["step"] == "router" and out["trace"][1]["step"] == "x"
+
+
+def test_memo_tool_runs_classifier_once_per_query():
+    from src.rag.router import MemoTool
+    calls = []
+    tool = MemoTool(lambda q: calls.append(q) or ("x", 0.9))
+    tool("a"); tool("a"); tool("b"); tool("a")
+    assert calls == ["a", "b", "a"]
+
+
+def test_router_full_path_reuses_agent_with_gate(standin):
+    """Routed to the full path, the answer is exactly the gated agent's answer (same LLM calls)."""
+    from src.rag.router import ConfidenceRouter
+    gated, llm = _gated_agent(standin, HAPPY, FixedGate(0.2, threshold=0.9), use_escalation_gate=True)
+    ref, llm_ref = _gated_agent(standin, HAPPY, FixedGate(0.2, threshold=0.9), use_escalation_gate=True)
+    r = ConfidenceRouter(_FakeSystem("light"), gated, lambda q: ("block_card", 0.5), gated.escalation_gate, 0.99, 0.3)
+    out, want = r.answer("block my card"), ref.answer("block my card")
+    assert out["route"] == "full" and llm.calls == llm_ref.calls and out["action"] == want["action"]
