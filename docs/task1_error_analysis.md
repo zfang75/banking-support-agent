@@ -1,6 +1,6 @@
 # Task 1 results and error analysis
 
-*Phase 2, Szuyu's area; run by Ziming on 2026-11-23 (notebook 06, BERT trained on a Colab T4).
+*Phase 2, member C's area; run by Ziming on 2026-11-23 (notebook 06, BERT trained on a Colab T4).
 Drafted with AI assistance (Claude Code). Data: `outputs/tables/task1_all_models.csv`,
 `task1_banking77_predictions.csv`, `task1_error_examples.csv`.*
 

@@ -1,6 +1,6 @@
 # Draft report chapters: Data and Exploratory Data Analysis
 
-*Draft for Ryusei to edit (owner of these chapters). All numbers come from notebooks 01-04 on branch `dev/zfang75`.
+*Draft for the report lead to edit (owner of these chapters). All numbers come from notebooks 01-04 on branch `dev/zfang75`.
 Figures are in `outputs/figures/` and tables in `outputs/tables/`. Drafted with AI assistance (Claude Code); disclose in the acknowledgements.*
 
 ---

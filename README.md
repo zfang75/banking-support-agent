@@ -198,4 +198,4 @@ Lewis et al. 2020 (RAG) · Yan et al. 2024 (Corrective RAG) · Asai et al. 2023 
 
 ## Acknowledgements
 
-Originally developed as a team project at [sh1or1tama1/banking-support-agent](https://github.com/sh1or1tama1/banking-support-agent). AI assistance used during development is disclosed in the final report, as required by course policy.
+Originally developed as a team project for ADSP 32018 at the University of Chicago by Ryusei Leon Nakano, Ziming Fang and Szuyu Chi; Ziming Fang now maintains this repository as a personal project. AI assistance used during development is disclosed in the final report, as required by course policy.

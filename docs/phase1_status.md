@@ -8,7 +8,7 @@ Coding assistant: Claude Code (Claude Opus 5.5); list it in the report's acknowl
 
 | Item | Status |
 |---|---|
-| Repo created, everyone invited | Partly. Szuyu is not a collaborator yet. Only Ryusei (admin) can invite. |
+| Repo created, everyone invited | Partly. One member is not a collaborator yet. Only the repo admin can invite. |
 | LLM provider + API key | Done for Ziming: OpenAI `gpt-5.4-nano` (see "LLM settings"). Each member still needs a key in Colab Secrets. |
 | Notebook 01: split + leakage audit, commit split files | Done. Split frozen pending review. |
 | Notebook 02: EDA + 5 findings | Done. Findings are in the last cell of `notebooks/02_eda.ipynb`. |

@@ -8,13 +8,13 @@ Nothing has been merged into `main`. Drafted with AI assistance (Claude Code); l
 
 | Owner | Item | Status |
 |---|---|---|
-| Szuyu | Notebook 06: BERT + LLM few-shot, 3-model comparison | Done (`task1_all_models.csv`) |
-| Szuyu | Choose the agent's classifier | Done: BERT, threshold 0.99, chosen on dev data |
-| Szuyu | Task 1 error analysis (10-20 errors, mapping vs model) | Done: `docs/task1_error_analysis.md` (20 errors) |
+| Member C | Notebook 06: BERT + LLM few-shot, 3-model comparison | Done (`task1_all_models.csv`) |
+| Member C | Choose the agent's classifier | Done: BERT, threshold 0.99, chosen on dev data |
+| Member C | Task 1 error analysis (10-20 errors, mapping vs model) | Done: `docs/task1_error_analysis.md` (20 errors) |
 | Ziming | Notebook 05 on dev queries, prompts v2 + CHANGELOG, freeze | Done: `prompts/CHANGELOG.md`, frozen at v2 |
 | Ziming | `agentic_full` on the full set + 4 ablations | Done: `outputs/runs/agentic_*.jsonl` (436 rows each, 0 errors) |
-| Ryusei | Draft Data + EDA chapters | Draft ready to edit: `docs/report/01_data_and_eda.md` |
-| Ryusei | Human-rating sheet + explain rubric to raters | Sheet: `data/processed/human_sheet.csv`; guide: `docs/human_rating_guide.md` |
+| Report lead | Draft Data + EDA chapters | Draft ready to edit: `docs/report/01_data_and_eda.md` |
+| Report lead | Human-rating sheet + explain rubric to raters | Sheet: `data/processed/human_sheet.csv`; guide: `docs/human_rating_guide.md` |
 
 **Phase 2 "Done when" is met:** the Task 1 comparison table and all Task 2 runs (Direct, Naive, Agentic, 4 ablations) are committed.
 
@@ -112,7 +112,7 @@ Naive RAG gets right (exact McNemar p < 0.0001, `task2_mcnemar.csv`).
 
 ## Next (Phase 3)
 
-1. Raters fill `reviewer_1.csv` (Ryusei) and `reviewer_2.csv` (Szuyu) from `data/processed/human_sheet.csv`
+1. Raters fill `reviewer_1.csv` (Rater 1) and `reviewer_2.csv` (Rater 2) from `data/processed/human_sheet.csv`
    (100 queries × 3 systems, blinded; guide in `docs/human_rating_guide.md`). The key `human_key.csv` is git-ignored and
    stays with Ziming.
 2. Notebook 07: agreement (kappa), LLM judge validated on the human subset, then judge on all queries, final tables and figures.

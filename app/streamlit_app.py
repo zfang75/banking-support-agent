@@ -1,4 +1,4 @@
-"""Demo app.  Owner: Szuyu.   Run:  streamlit run app/streamlit_app.py
+"""Demo app.  Owner: member C.   Run:  streamlit run app/streamlit_app.py
 
 Shows, for one customer message, Naive RAG (baseline) and Agentic RAG (challenger) side by side: the action each
 chose (answer / clarify / escalate), the reply, the evidence it retrieved, the agent's step-by-step trace, cost and

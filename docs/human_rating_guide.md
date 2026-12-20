@@ -17,7 +17,7 @@ Each row shows:
 
 ## How to work
 
-1. Copy the sheet: `reviewer_1.csv` (Ryusei) and `reviewer_2.csv` (Szuyu). Do not look at each other's file.
+1. Copy the sheet: `reviewer_1.csv` (Rater 1) and `reviewer_2.csv` (Rater 2). Do not look at each other's file.
 2. Fill the six score columns with integers. Use `notes` for anything unusual.
 3. Rate all three replies to the same query together, but score each one on its own merits.
 4. Budget about 2-3 hours for 300 rows. Take a break halfway; the last rows deserve the same attention as the first.
