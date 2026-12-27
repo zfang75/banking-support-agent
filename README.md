@@ -51,6 +51,52 @@ Full tables are in [`outputs/tables/`](outputs/tables/), figures in [`outputs/fi
 
 ---
 
+## v2 upgrade (individual extension)
+
+The original project (everything above) is the team's work. v2 is an individual extension by Ziming Fang on top of
+it, on branch `v2-escalation-routing`. Same generator (`gpt-5.4-nano`, temperature 0), same prompts, knowledge base
+and frozen 436-query eval set; thresholds and models were chosen on dev data only, and every eval run was a
+cache-only replay (0 new API calls). Total new API spend: about $0.3.
+
+| Frozen eval set (436 queries) | Agentic RAG (v1) | + escalation gate (phase 1) | + confidence routing (phase 2) |
+|---|---|---|---|
+| Correct action (answer / clarify / escalate) | 0.734 | 0.839 | **0.844** |
+| Escalation F1 | 0.65 | 0.84 | **0.86** |
+| `b77_unsupported` correctly escalated | 0.525 | 0.902 | 0.893 |
+| `b77_real_inscope` / `ambiguous` | 0.60 / 0.83 | 0.60 / 0.83 | 0.63 / 0.77 |
+| LLM calls per query · median latency* · total cost | 3.64 · 4.1 s · $0.398 | 3.06 · 3.9 s · $0.348 | **1.71 · 2.4 s · $0.205** |
+| vs v1, exact McNemar (fixed / broken) | | 46 / 0, p = 3e-14 | 55 / 7, p = 2e-10 |
+
+\*Latency of cached replays = measured local time + the latency of the original live LLM calls (`src/eval/v2.py`).
+
+**Phase 1: escalation gate (effective).** A TF-IDF + logistic-regression classifier ("the knowledge base can answer"
+vs "needs a human") runs after the analyse node; when it is confident (p ≥ 0.866) the query goes straight to a
+human. Labels come from the reviewed BANKING77→Bitext mapping; trained on BANKING77 *train* only, after removing
+near-duplicates (char TF-IDF cosine ≥ 0.90) of the eval and dev sets, plus 3,900 Bitext train queries as answerable
+examples. Chosen over MiniLM and BERT features on a grouped holdout (recall 0.80 at ≤ 1% false escalation,
+0.3 ms per query). It fixed 46 queries (40 were clarifying questions on unsupported requests) and broke none.
+Switch: `AgenticConfig(use_escalation_gate=True)`; off by default, identical to v1.
+
+**Phase 2: confidence routing (partly effective).** Before any LLM call, a router uses the intent classifier's
+confidence and the gate probability to send confident, answerable requests to a light path and the rest to the
+phase-1 agent. An 80-point sweep (`outputs/tables/v2_routing_sweep.csv`, figure below) with the working point
+chosen on dev by a pre-set rule (accuracy within 1 point of phase 1, lowest cost) cut cost by 49% at the same
+accuracy. But the chosen point is degenerate (confidence threshold 0): the saving comes from dropping the grading
+and validation steps for every query the gate does not escalate, not from confidence routing; the intent
+confidence never improved accuracy. Naive RAG as the light path lost 1-8 points.
+
+![Routing trade-off](outputs/figures/v2_routing_tradeoff.png)
+
+**Limitations.** (1) The gate's gain is in-distribution: the unsupported eval queries come from the same 61
+BANKING77 intents as its training data (different split), so it does not show detection of new kinds of
+unanswerable requests. (2) Dropping validation removes a safety check; the automatic red-flag rates stay at 0%, but
+reply quality was not re-rated by humans or the judge. (3) Phase 2 moved 2 of 30 ambiguous queries from clarify to
+answer. (4) The dev set is small (198 queries; 8 out-of-domain, 8 ambiguous). (5) Phase 3, a Naive RAG prompt tuned
+on the same dev set for a fair baseline, is in progress.
+
+Code: `src/rag/escalation_gate.py`, `src/rag/router.py`, `src/eval/v2.py`, `src/v2_systems.py`, `scripts/v2_*.py`,
+`tests/test_v2.py` (38 offline tests in total). Tables: `outputs/tables/v2_*.csv`.
+
 ## How the agent works
 
 ```
