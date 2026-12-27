@@ -19,7 +19,10 @@ from src.eval.v2 import error_transfer, load, mcnemar_exact, summary_row, with_o
 
 V1 = {"direct_llm": "Direct LLM (v1)", "naive_rag": "Naive RAG (v1)", "agentic_full": "Agentic RAG (v1)"}
 V2 = {"v2_agentic_gate": "Agentic RAG + escalation gate (phase 1)",
-      "v2_routed": "Confidence-routed: gate + light agent (phase 2, working point chosen on dev)"}
+      "v2_routed": "Confidence-routed: gate + light agent (phase 2, working point chosen on dev)",
+      "v2_naive_rag_tuned": "Naive RAG, prompt tuned on the dev set (phase 3, fair baseline)"}
+EXTRA = [("agentic_full", "v2_naive_rag_tuned"), ("v2_agentic_gate", "v2_naive_rag_tuned"),
+         ("v2_routed", "v2_naive_rag_tuned"), ("v2_naive_rag_tuned", "naive_rag")]  # (a, b): a_only vs b_only
 
 
 def exists(tag):
@@ -42,8 +45,14 @@ def main():
         new = with_ok(load(t), ev).set_index("eval_id").loc[base.index]
         mc.append({"comparison": f"{t} vs agentic_full", **mcnemar_exact(new["ok"], base["ok"])})
         transfers.append(error_transfer(load("agentic_full"), load(t), ev).assign(system=t))
+    for x, y in EXTRA:
+        if exists(x) and exists(y):
+            A = with_ok(load(x), ev).set_index("eval_id"); B = with_ok(load(y), ev).set_index("eval_id").loc[A.index]
+            r = mcnemar_exact(A["ok"], B["ok"])
+            mc.append({"comparison": f"{x} vs {y}", "a_only_right": r["a_only_right"], "b_only_right": r["b_only_right"],
+                       "mcnemar_exact_p": r["mcnemar_exact_p"]})
     if mc:
-        mc = pd.DataFrame(mc).rename(columns={"a_only_right": "v2_only_right", "b_only_right": "v1_only_right"})
+        mc = pd.DataFrame(mc).rename(columns={"a_only_right": "first_only_right", "b_only_right": "second_only_right"})
         mc.to_csv(C.TABLES / "v2_mcnemar.csv", index=False)
         print("\n" + mc.to_string(index=False))
         tr = pd.concat(transfers)

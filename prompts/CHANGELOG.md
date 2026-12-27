@@ -27,3 +27,20 @@ produced reported results; the run files record which version they used.
 | agentic_v2 (frozen: checklist validator) | 0.875 | 0.813 |
 
 `agentic_rewrite` stays at v1. `policy_v1` is unchanged, so all Task 2 systems still share the same rules. **Agent prompts frozen at v2.**
+
+## v2 upgrade (individual extension, Ziming)
+
+| Date | File | Version | Change | Why | Author |
+|---|---|---|---|---|---|
+| 2026-12-26 | naive_rag_v2a.md | naive_rag@v2a | Explicit action order (clarify only if no task is named, with the same examples as agentic_analyze@v2; answer if the snippets cover the request; otherwise escalate, incl. pending / failed / unrecognised transactions); never ask for secrets in chat | Phase 3 fair baseline: the v1 baseline was never tuned while the agent was. v1 asked clarifying questions on 13 of 48 dev queries that named a task | Ziming (AI-assisted, Claude) |
+
+**Naive RAG tuning record** (same 48-query dev set and procedure as the agent; never the eval set; policy_v1, KB,
+dense retriever and k=3 unchanged). One iteration, frozen at v2a on 2026-12-26 (the agent had three):
+
+| Run (outputs/runs/dev/) | Behaviour accuracy | Escalation F1 |
+|---|---|---|
+| naive_rag (v1) | 0.708 | 0.667 |
+| naive_rag_v2a (frozen) | 0.896 | 0.857 |
+| agentic_v2 (agent, frozen, for reference) | 0.875 | 0.813 |
+
+`naive_rag_v1.md` is unchanged; every v1 result still uses it.

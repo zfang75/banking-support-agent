@@ -56,7 +56,7 @@ Full tables are in [`outputs/tables/`](outputs/tables/), figures in [`outputs/fi
 The original project (everything above) is the team's work. v2 is an individual extension by Ziming Fang on top of
 it, on branch `v2-escalation-routing`. Same generator (`gpt-5.4-nano`, temperature 0), same prompts, knowledge base
 and frozen 436-query eval set; thresholds and models were chosen on dev data only, and every eval run was a
-cache-only replay (0 new API calls). Total new API spend: about $0.3.
+cache-only replay (0 new API calls) except the tuned baseline's eval run. Total new API spend: about $0.5.
 
 | Frozen eval set (436 queries) | Agentic RAG (v1) | + escalation gate (phase 1) | + confidence routing (phase 2) |
 |---|---|---|---|
@@ -87,12 +87,28 @@ confidence never improved accuracy. Naive RAG as the light path lost 1-8 points.
 
 ![Routing trade-off](outputs/figures/v2_routing_tradeoff.png)
 
+**Phase 3: fair baseline (the most important finding).** In v1 only the agent's prompts were tuned on the 48-query
+dev set. Tuning the Naive RAG prompt the same way (`prompts/naive_rag_v2a.md`: the same action-order guidance the
+agent got; one iteration; CHANGELOG) changes the picture:
+
+| Frozen eval set | Naive RAG v1 | **Naive RAG, tuned** | Agentic RAG v1 | v2 routed agent |
+|---|---|---|---|---|
+| Correct action | 0.573 | **0.810** | 0.734 | 0.844 |
+| Escalation F1 | 0.38 | 0.80 | 0.65 | 0.86 |
+| `b77_unsupported` / `ambiguous` | 0.12 / 0.83 | 0.84 / 0.67 | 0.52 / 0.83 | 0.89 / 0.77 |
+| LLM calls · median latency · cost | 1.0 · 1.4 s · $0.158 | 1.0 · 1.3 s · $0.189 | 3.64 · 4.1 s · $0.398 | 1.71 · 2.4 s · $0.205 |
+
+The tuned baseline beats the v1 agent (59 vs 26 discordant queries, exact McNemar p = 0.0004): most of the v1
+agent's reported gain over Naive RAG came from prompt tuning, not from the agent architecture. The v2 agent is
+still ahead of the tuned baseline (0.844 vs 0.810), but the difference is not significant (35 vs 20, p = 0.058), and
+the tuned baseline is cheaper and faster.
+
 **Limitations.** (1) The gate's gain is in-distribution: the unsupported eval queries come from the same 61
 BANKING77 intents as its training data (different split), so it does not show detection of new kinds of
 unanswerable requests. (2) Dropping validation removes a safety check; the automatic red-flag rates stay at 0%, but
 reply quality was not re-rated by humans or the judge. (3) Phase 2 moved 2 of 30 ambiguous queries from clarify to
-answer. (4) The dev set is small (198 queries; 8 out-of-domain, 8 ambiguous). (5) Phase 3, a Naive RAG prompt tuned
-on the same dev set for a fair baseline, is in progress.
+answer. (4) The dev set is small (198 queries; 8 out-of-domain, 8 ambiguous). (5) The Naive RAG prompt got one
+tuning iteration, the agent's three.
 
 Code: `src/rag/escalation_gate.py`, `src/rag/router.py`, `src/eval/v2.py`, `src/v2_systems.py`, `scripts/v2_*.py`,
 `tests/test_v2.py` (38 offline tests in total). Tables: `outputs/tables/v2_*.csv`.

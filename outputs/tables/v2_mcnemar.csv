@@ -1,3 +1,8 @@
-comparison,v2_only_right,v1_only_right,mcnemar_exact_p
+comparison,first_only_right,second_only_right,mcnemar_exact_p
 v2_agentic_gate vs agentic_full,46,0,2.842170943040401e-14
 v2_routed vs agentic_full,55,7,2.4300843108615577e-10
+v2_naive_rag_tuned vs agentic_full,59,26,0.0004471991792769285
+agentic_full vs v2_naive_rag_tuned,26,59,0.0004471991792769285
+v2_agentic_gate vs v2_naive_rag_tuned,33,20,0.09837064844049181
+v2_routed vs v2_naive_rag_tuned,35,20,0.05806414679240905
+v2_naive_rag_tuned vs naive_rag,114,11,9.630639599627373e-23
